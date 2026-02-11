@@ -10,7 +10,7 @@ sqlalchemy==2.0.25
 
 # AI Dependencies
 anthropic==0.21.0
-langchain==0.1.0
+langchain==0.2.5
 langchain-anthropic==0.1.0
 
 # Database Dependencies
@@ -22,7 +22,7 @@ pytest==7.4.4
 pytest-asyncio==0.23.3
 pytest-cov==4.1.0
 httpx==0.26.0
-black==23.12.1
+black==24.3.0
 isort==5.13.2
 mypy==1.8.0
 
