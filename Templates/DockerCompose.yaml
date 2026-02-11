@@ -1,0 +1,110 @@
+# DockerCompose.yaml
+# Docker Compose配置模板
+# 基于BabyCare项目实践经验
+
+version: '3.8'
+
+services:
+  # 后端服务
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ${PROJECT_NAME:-aiapp}-backend
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      # 数据库配置
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./data/app.db}
+      # AI配置
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      # 环境配置
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+      # 安全配置
+      - SECRET_KEY=${SECRET_KEY:-your-secret-key-here}
+    volumes:
+      # 挂载后端代码（开发模式）
+      - ./backend:/app:ro
+      # 数据目录
+      - ./data:/app/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 前端服务
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${API_URL:-http://localhost:8000}
+    container_name: ${PROJECT_NAME:-aiapp}-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    networks:
+      - app-network
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # PostgreSQL数据库
+  db:
+    image: postgres:15-alpine
+    container_name: ${PROJECT_NAME:-aiapp}-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+      POSTGRES_DB: ${DB_NAME:-app}
+    volumes:
+      # 数据持久化
+      - postgres_data:/var/lib/postgresql/data
+      # 初始化脚本
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-app}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    env_file:
+      - .env
+
+  # Redis缓存（可选）
+  redis:
+    image: redis:7-alpine
+    container_name: ${PROJECT_NAME:-aiapp}-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+    command: redis-server --appendonly yes
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

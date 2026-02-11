@@ -1,0 +1,155 @@
+# ProjectStructure.yaml
+# AI应用项目结构模板定义
+# 基于BabyCare项目实践经验
+
+project_structure:
+  name: "ai-application"
+  description: "AI增强应用标准项目结构"
+
+  directories:
+    - name: "backend"
+      description: "FastAPI后端服务"
+      structure:
+        - name: "app"
+          type: "directory"
+          children:
+            - name: "__init__.py"
+              type: "file"
+              description: "包初始化"
+            - name: "main.py"
+              type: "file"
+              description: "FastAPI应用入口"
+            - name: "config.py"
+              type: "file"
+              description: "配置管理"
+            - name: "dependencies.py"
+              type: "file"
+              description: "依赖注入"
+            - name: "models"
+              type: "directory"
+              children:
+                - name: "__init__.py"
+                - name: "database.py"
+                - name: "entities.py"
+            - name: "routers"
+              type: "directory"
+              children:
+                - name: "__init__.py"
+                - name: "health.py"
+            - name: "schemas"
+              type: "directory"
+              children:
+                - name: "__init__.py"
+            - name: "services"
+              type: "directory"
+              children:
+                - name: "__init__.py"
+                - name: "ai_service.py"
+            - name: "utils"
+              type: "directory"
+              children:
+                - name: "__init__.py"
+        - name: "tests"
+          type: "directory"
+        - name: "requirements.txt"
+          type: "file"
+        - name: "pytest.ini"
+          type: "file"
+        - name: "Dockerfile"
+          type: "file"
+
+    - name: "frontend"
+      description: "React前端应用"
+      structure:
+        - name: "src"
+          type: "directory"
+          children:
+            - name: "__tests__"
+              type: "directory"
+            - name: "components"
+              type: "directory"
+            - name: "pages"
+              type: "directory"
+            - name: "services"
+              type: "directory"
+            - name: "hooks"
+              type: "directory"
+            - name: "types"
+              type: "directory"
+            - name: "utils"
+              type: "directory"
+            - name: "App.tsx"
+              type: "file"
+            - name: "main.tsx"
+              type: "file"
+        - name: "public"
+          type: "directory"
+        - name: "package.json"
+          type: "file"
+        - name: "vite.config.ts"
+          type: "file"
+        - name: "vitest.config.ts"
+          type: "file"
+        - name: "tsconfig.json"
+          type: "file"
+        - name: "Dockerfile"
+          type: "file"
+
+    - name: "scripts"
+      description: "工具脚本"
+      structure:
+        - name: "setup-env.sh"
+          type: "file"
+        - name: "validate-env.sh"
+          type: "file"
+        - name: "db_manager.py"
+          type: "file"
+        - name: "import_reports.py"
+          type: "file"
+
+    - name: "docs"
+      description: "项目文档"
+      structure:
+        - name: "API.md"
+          type: "file"
+        - name: "DEPLOYMENT.md"
+          type: "file"
+
+    - name: "data"
+      description: "数据存储目录"
+      type: "directory"
+
+    - name: "docker-compose.yml"
+      type: "file"
+      description: "Docker Compose配置"
+
+    - name: ".env.example"
+      type: "file"
+      description: "环境变量模板"
+
+    - name: ".gitignore"
+      type: "file"
+      description: "Git忽略规则"
+
+    - name: "README.md"
+      type: "file"
+      description: "项目说明文档"
+
+  # BabyCare特定目录（可选）
+  optional_directories:
+    - name: "backend/app/routers/api_v1"
+      description: "API v1路由（BabyCare模式）"
+    - name: "frontend/src/features"
+      description: "功能模块目录（BabyCare模式）"
+
+excluded_patterns:
+  - "*.pyc"
+  - "__pycache__"
+  - "node_modules"
+  - ".venv"
+  - "venv"
+  - "dist"
+  - "build"
+  - ".env"
+  - "*.log"
+  - ".DS_Store"
